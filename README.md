@@ -143,6 +143,43 @@ python -m app.cli telegram-test
 Sem `chat_id`, os alertas ficam como `pending` no banco e são enviados quando o
 chat for configurado.
 
+Para enviar em um grupo, adicione o bot ao grupo, mande
+`/start@revendabotbotbot` nele, liste os chats e salve o id do grupo:
+```powershell
+python -m app.cli telegram-discover
+python -m app.cli telegram-discover --save --chat-id -1001234567890
+python -m app.cli telegram-test
+```
+
+### Agendamento automático a cada 2 horas (Windows)
+
+A forma recomendada é uma tarefa no **Task Scheduler**. Ela roda mesmo com o
+terminal fechado, desde que o PC esteja ligado e o usuário esteja logado.
+```powershell
+# cria/atualiza a tarefa "Revenda Radar": a cada 2h, 8 produtos por rodada
+powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1 -Limit 8 -EveryHours 2
+
+# testar agora / ver a próxima execução
+schtasks /Run /TN "Revenda Radar"
+schtasks /Query /TN "Revenda Radar" /V /FO LIST
+
+# remover
+schtasks /Delete /TN "Revenda Radar" /F
+```
+O log fica em `data\collect.log`. Com `-Limit 8`, o catálogo de 31 produtos é
+varrido em cerca de 8 horas (o agendador prioriza os produtos coletados há mais
+tempo). Para varrer **todos os 31 a cada 2h**, use `-Limit 31`; isso multiplica
+as requisições e aumenta o risco de captcha nas lojas.
+
+Alternativa para deixar um processo contínuo (precisa do terminal aberto):
+```powershell
+python -m app.cli run --interval 120 --batch 8
+```
+
+Para operar 24/7 de verdade, com o PC desligado/deslogado, o ideal é rodar em
+um servidor/VPS (ou configurar a tarefa para “executar estando o usuário
+conectado ou não”, o que exige salvar a senha do Windows).
+
 ### Dashboard
 
 ```powershell
@@ -184,6 +221,7 @@ app/
   doctor.py         diagnóstico
   cli.py            comandos `revenda`
 dashboard/app.py    interface Streamlit
+scripts/            tarefa agendada do Windows (2h)
 tests/              86 testes
 ```
 

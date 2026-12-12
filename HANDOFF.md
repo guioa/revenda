@@ -120,6 +120,8 @@ explicação e o risco (0–100).
   (`-5539749801`) salvo e `telegram-test` entregue, inclusive com foto.
 - [x] Alertas com foto do produto (`sendPhoto`): imagem baixada pelo app e
   enviada por upload; fallback automático para texto.
+- [x] Tarefa Windows “Revenda Radar” criada: a cada 2h, 8 produtos por rodada
+  (`scripts/install_task.ps1`), log em `data/collect.log`.
 - [ ] Opcional: adicionar Amazon via Playwright e/ou Mercado Livre com OAuth.
 
 ## 5. Comandos exatos
@@ -136,6 +138,16 @@ python -m app.cli alerts
 python -m app.cli dashboard
 python -m pytest -q
 ```
+
+Agendamento (Windows):
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1 -Limit 8 -EveryHours 2
+schtasks /Run /TN "Revenda Radar"
+schtasks /Query /TN "Revenda Radar" /V /FO LIST
+schtasks /Delete /TN "Revenda Radar" /F
+```
+A tarefa roda somente com o PC ligado e o usuário logado. Para 24/7 real, usar
+VPS ou configurar a tarefa para rodar “estando o usuário conectado ou não”.
 
 Telegram:
 ```powershell
