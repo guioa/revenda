@@ -112,9 +112,8 @@ explicação e o risco (0–100).
 
 ### Pendente
 - [x] Coleta completa dos 31 produtos (4 lotes, 2.567 ofertas vistas).
-- [ ] Commit e push para `https://github.com/guioa/revenda.git`.
-  - GitHub CLI **não autenticado**. Se o push HTTPS pedir credencial, usar um
-    Personal Access Token ou rodar `gh auth login`.
+- [x] Commit e push para `https://github.com/guioa/revenda.git` (commit
+  `c7124f6`, branch `main`).
 - [ ] Descobrir `chat_id` do Telegram: usuário envia `/start` ao bot; depois
   `python -m app.cli telegram-discover --save` e `telegram-test`.
 - [ ] Opcional: adicionar Amazon via Playwright e/ou Mercado Livre com OAuth.
