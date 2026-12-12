@@ -13,7 +13,7 @@ from .display import condition_label, store_label, verdict_icon, verdict_label
 from .market import HistoricalLow, MarketStats
 from .models import Alert, Listing, PriceSnapshot, Product, utcnow
 from .pricing import discount_pct, money
-from .telegram import TelegramClient, format_alert_message
+from .telegram import TelegramClient, format_alert_message, photo_caption
 
 
 @dataclass
@@ -252,7 +252,19 @@ def dispatch_pending(
             alert.error = "oferta indisponível ou não é mais produto novo"
             skipped += 1
             continue
-        ok, error = telegram.send_message(alert.message, chat_id=telegram.chat_id)
+        # Foto do produto como legenda; se a imagem falhar ou a legenda não
+        # couber, envia o alerta completo como texto (nunca perde a oferta).
+        image = (listing.image_url or "").strip()
+        ok = False
+        error = ""
+        if image.startswith(("http://", "https://")) and hasattr(telegram, "send_photo"):
+            caption = photo_caption(alert.message)
+            if caption:
+                ok, error = telegram.send_photo(
+                    image, caption, chat_id=telegram.chat_id
+                )
+        if not ok:
+            ok, error = telegram.send_message(alert.message, chat_id=telegram.chat_id)
         if ok:
             alert.status = "sent"
             alert.sent_at = utcnow()

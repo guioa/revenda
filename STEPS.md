@@ -124,12 +124,17 @@ Notas de extração:
     único alerta `blocked`, e dois SKUs do mesmo vendedor/preço contam como uma.
     Se o mesmo snapshot virar legítimo depois, a linha bloqueada é reaproveitada
     como `pending` em vez de criar outra.
+31. Alertas agora levam a **foto do produto** como legenda (`sendPhoto`). A
+    imagem é baixada pelo próprio app e enviada por upload, porque CDs das lojas
+    (Buscapé/Zoom) bloqueiam a busca feita pelo Telegram. Se a imagem falhar ou
+    a legenda passar de 1.024 caracteres, o alerta cai para texto — a oferta
+    nunca é perdida.
 
 ## 6. Testes
 
 ```powershell
 python -m pytest -q
-# 83 passed
+# 86 passed
 ```
 
 Cobrem:
@@ -146,8 +151,8 @@ Cobrem:
 - `test_collectors.py` — parsers KaBuM, Carrefour, AliExpress, Buscapé.
 - `test_catalog.py` — 31 itens únicos, sincronização idempotente, busca custom.
 - `test_db.py` — schema, settings, Telegram sem token, máscara de token.
-- `test_review_hardening.py` — condição/usado, disponibilidade, multi-capacidade,
-  título colado, ANC, “sem defeito”, anti-SSRF e revalidação do envio.
+- `tests/test_review_hardening.py` — condição/usado, disponibilidade, multi-capacidade,
+  título colado, ANC, “sem defeito”, anti-SSRF, revalidação do envio e foto/legenda.
 
 ## 7. Validação ao vivo
 

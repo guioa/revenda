@@ -48,7 +48,7 @@ explicação e o risco (0–100).
 - `app/search.py`, `app/doctor.py`, `app/scheduler.py`, `app/cli.py`.
 - `dashboard/app.py` — Streamlit escuro com abas Ofertas, Oportunidades,
   Suspeitas, Histórico, Catálogo, Config.
-- `tests/` — 83 testes passando (última execução: `83 passed`).
+- `tests/` — 86 testes passando (última execução: `86 passed`).
 - `README.md`, `STEPS.md`, `.env.example`, `.gitignore`, `requirements.txt`,
   `pyproject.toml`, `.streamlit/config.toml`.
 
@@ -117,6 +117,8 @@ explicação e o risco (0–100).
   `c7124f6`, branch `main`).
 - [x] Descobrir `chat_id` do Telegram: usuário enviou `/start`; chat
   `6455727577` salvo e `telegram-test` entregue. 7 alertas pendentes enviados.
+- [x] Alertas com foto do produto (`sendPhoto`): imagem baixada pelo app e
+  enviada por upload; fallback automático para texto.
 - [ ] Opcional: adicionar Amazon via Playwright e/ou Mercado Livre com OAuth.
 
 ## 5. Comandos exatos
@@ -152,7 +154,7 @@ git push -u origin main
 
 ## 6. Testes e validação
 
-- `python -m pytest -q` → **83 passed**.
+- `python -m pytest -q` → **86 passed**.
 - Loja ao vivo (`doctor`): KaBuM, Carrefour, Buscapé e Zoom OK; AliExpress pode
   aparecer `[AVISO]` de captcha anti-bot (temporário, não quebra a coleta).
 - Coleta real: 31 produtos (ver `alerts`/`latest` após a rodada completa).
@@ -204,4 +206,4 @@ git push -u origin main
 - `app/matching.py` — evita alertas falsos.
 - `app/collection.py` — pipeline.
 - `dashboard/app.py` — interface.
-- `tests/` — 83 testes.
+- `tests/` — 86 testes.

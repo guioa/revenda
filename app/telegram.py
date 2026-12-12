@@ -53,6 +53,43 @@ class TelegramClient:
         )
         return result.ok, result.error
 
+    def send_photo(
+        self,
+        photo: str,
+        caption: str = "",
+        *,
+        chat_id: str | None = None,
+    ) -> tuple[bool, str]:
+        """Envia a foto do produto com a mensagem como legenda."""
+        target = (chat_id or self.chat_id or "").strip()
+        if not self.token:
+            return False, "token do Telegram ausente"
+        if not target:
+            return False, "chat_id ausente"
+        data = {
+            "chat_id": target,
+            "photo": photo,
+            "parse_mode": "HTML",
+        }
+        if caption:
+            data["caption"] = caption
+        if photo.startswith(("http://", "https://")):
+            downloaded = _download_photo(photo)
+            if downloaded:
+                content, content_type = downloaded
+                extension = ".png" if "png" in content_type else ".jpg"
+                data.pop("photo", None)
+                result = self._call(
+                    "sendPhoto",
+                    data=data,
+                    files={
+                        "photo": (f"produto{extension}", content, content_type)
+                    },
+                )
+                return result.ok, result.error
+        result = self._call("sendPhoto", data=data)
+        return result.ok, result.error
+
     def _call(self, method: str, **kwargs) -> TelegramResult:
         if not self.token:
             return TelegramResult(False, "token do Telegram ausente")
@@ -94,6 +131,47 @@ def discover_chat_ids() -> list[dict]:
                     or "",
                 }
     return list(chats.values())
+
+
+PHOTO_CAPTION_LIMIT = 1000
+MAX_PHOTO_BYTES = 8 * 1024 * 1024
+
+
+def _download_photo(url: str) -> tuple[bytes, str] | None:
+    """Baixa a imagem para enviar por upload (CDNs costumam bloquear o Telegram)."""
+    try:
+        with httpx.Client(
+            timeout=20,
+            follow_redirects=True,
+            headers={"User-Agent": settings.user_agent},
+        ) as client:
+            response = client.get(url)
+        if response.status_code >= 400 or not response.content:
+            return None
+        content_type = response.headers.get("content-type", "").split(";")[0].strip().lower()
+        if not content_type.startswith("image/"):
+            return None
+        if len(response.content) > MAX_PHOTO_BYTES:
+            return None
+        return response.content, content_type
+    except Exception:  # noqa: BLE001 — imagem nunca derruba o envio do alerta
+        return None
+
+
+def photo_caption(message: str, limit: int = PHOTO_CAPTION_LIMIT) -> str | None:
+    """Legenda segura para ``sendPhoto`` (limite do Telegram: 1024).
+
+    Corta em uma quebra de linha para não deixar tag HTML aberta. Se não houver
+    quebra razoável, devolve ``None`` e o chamador manda só texto.
+    """
+    if not message:
+        return None
+    if len(message) <= limit:
+        return message
+    cut = message.rfind("\n", 0, max(0, limit - 2))
+    if cut < 200:
+        return None
+    return message[:cut].rstrip() + "\n…"
 
 
 def format_alert_message(

@@ -25,9 +25,9 @@ de 0 a 100.
    deduplicados por vendedor + total.
 5. **Investigação do desconto** com sinais de título, vendedor, condição, preço,
    histórico e (opcionalmente) texto da página do produto.
-6. **Alerta no Telegram** com preço total, mediana, percentual abaixo, motivos,
-   pontos de atenção e link. Veredito `avoid` é **bloqueado** e não é enviado
-   como oferta.
+6. **Alerta no Telegram** com foto do produto, preço total, mediana, percentual
+   abaixo, motivos, pontos de atenção e link. Veredito `avoid` é **bloqueado** e
+   não é enviado como oferta.
 7. **Dashboard Streamlit** com ofertas, oportunidades, suspeitas, histórico,
    catálogo e configurações.
 
@@ -184,7 +184,7 @@ app/
   doctor.py         diagnóstico
   cli.py            comandos `revenda`
 dashboard/app.py    interface Streamlit
-tests/              83 testes
+tests/              86 testes
 ```
 
 ## Limitações conhecidas

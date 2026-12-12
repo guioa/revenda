@@ -41,13 +41,23 @@ def _product(session, *, name="Apple iPhone 13 128GB", model="iphone 13", storag
     return product
 
 
-def _listing(session, product, *, condition="new", available=True, store="kabum", sku="1"):
+def _listing(
+    session,
+    product,
+    *,
+    condition="new",
+    available=True,
+    store="kabum",
+    sku="1",
+    image_url=None,
+):
     listing = Listing(
         product_id=product.id,
         store=store,
         store_sku=sku,
         title="Apple iPhone 13 128GB",
         url="https://example.com/p/1",
+        image_url=image_url,
         seller="Loja",
         condition=condition,
         available=available,
@@ -367,6 +377,81 @@ def test_blocked_snapshot_can_become_pending(session):
     assert alert.id == blocked.id
     assert alert.status == "pending"
     assert session.query(Alert).count() == 1
+
+
+def test_photo_caption_is_safe_and_short():
+    from app.telegram import photo_caption
+
+    short = "linha curta"
+    assert photo_caption(short) == short
+    long = "\n".join(f"linha {i}" for i in range(400))
+    caption = photo_caption(long)
+    assert caption is not None
+    assert len(caption) <= 1000
+    assert caption.endswith("…")
+
+
+class _PhotoClient:
+    token = "x"
+    chat_id = "1"
+
+    def __init__(self, photo_ok=True):
+        self.photo_ok = photo_ok
+        self.photos = []
+        self.messages = []
+
+    def send_photo(self, photo, caption="", chat_id=None):
+        self.photos.append((photo, caption))
+        return self.photo_ok, "" if self.photo_ok else "imagem quebrada"
+
+    def send_message(self, text, chat_id=None):
+        self.messages.append(text)
+        return True, ""
+
+
+def _pending_alert(session, product, listing, snapshot):
+    alert = Alert(
+        product_id=product.id,
+        snapshot_id=snapshot.id,
+        rule="below_market",
+        title="alerta",
+        message="<b>iPhone 13 128GB</b>\n<b>R$ 800,00</b>\n<a href='https://example.com'>Abrir</a>",
+        status="pending",
+    )
+    session.add(alert)
+    session.commit()
+    return alert
+
+
+def test_dispatch_sends_photo_with_caption(session):
+    product = _product(session)
+    listing = _listing(
+        session, product, image_url="https://cdn.example.com/iphone.jpg"
+    )
+    snapshot = _snapshot(session, product, listing)
+    _pending_alert(session, product, listing, snapshot)
+
+    client = _PhotoClient(photo_ok=True)
+    result = dispatch_pending(session, client=client)
+    assert result["sent"] == 1
+    assert client.photos and client.photos[0][0].endswith("iphone.jpg")
+    assert client.photos[0][1].startswith("<b>iPhone 13 128GB</b>")
+    assert client.messages == []
+
+
+def test_dispatch_falls_back_to_text_when_photo_fails(session):
+    product = _product(session)
+    listing = _listing(
+        session, product, image_url="https://cdn.example.com/broken.jpg"
+    )
+    snapshot = _snapshot(session, product, listing)
+    _pending_alert(session, product, listing, snapshot)
+
+    client = _PhotoClient(photo_ok=False)
+    result = dispatch_pending(session, client=client)
+    assert result["sent"] == 1
+    assert client.photos
+    assert len(client.messages) == 1
 
 
 def test_dispatch_skips_used_or_expired_alerts(session):
