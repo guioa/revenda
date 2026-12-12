@@ -129,6 +129,8 @@ Notas de extração:
     (Buscapé/Zoom) bloqueiam a busca feita pelo Telegram. Se a imagem falhar ou
     a legenda passar de 1.024 caracteres, o alerta cai para texto — a oferta
     nunca é perdida.
+32. `telegram-discover --save --chat-id <id>` permite escolher o grupo (ou
+    qualquer chat) em vez de salvar sempre o primeiro chat privado.
 
 ## 6. Testes
 

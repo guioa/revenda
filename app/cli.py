@@ -241,13 +241,26 @@ def cmd_telegram_discover(args: argparse.Namespace) -> int:
             print(f"Bot: @{me.data.get('username')}")
         return 1
     print(_table(["chat_id", "tipo", "nome"], [[c["id"], c["type"], c["name"]] for c in chats]))
-    if args.save:
+    target = None
+    if args.chat_id:
+        wanted = str(args.chat_id).strip()
+        target = next((chat for chat in chats if chat["id"] == wanted), None)
+        if target is None:
+            print(f"chat_id {wanted} não apareceu nas atualizações do bot.")
+            print("Adicione o bot ao grupo e mande /start@revendabotbotbot nele.")
+            return 1
+    elif args.save:
+        target = chats[0]
+    if target:
         with SessionLocal() as session:
-            save_setting(session, "telegram_chat_id", chats[0]["id"])
+            save_setting(session, "telegram_chat_id", target["id"])
             session.commit()
-        print(f"chat_id salvo: {chats[0]['id']} ({chats[0]['name']})")
+        print(f"chat_id salvo: {target['id']} ({target['type']} · {target['name']})")
     else:
-        print("Para salvar o primeiro: revenda telegram-discover --save")
+        print(
+            "Para salvar: revenda telegram-discover --save "
+            "(primeiro) ou --save --chat-id <id>"
+        )
     return 0
 
 
@@ -446,6 +459,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("telegram-discover", help="descobre chat_id pelas mensagens do bot")
     p.add_argument("--save", action="store_true")
+    p.add_argument("--chat-id", help="salva um chat_id específico (ex.: grupo)")
     p.set_defaults(func=cmd_telegram_discover)
 
     p = sub.add_parser("telegram-test", help="envia mensagem de teste")

@@ -143,6 +143,14 @@ python -m app.cli telegram-discover --save
 python -m app.cli telegram-test
 ```
 
+Para enviar em um grupo: adicione o bot ao grupo, mande
+`/start@revendabotbotbot` nele e salve o id do grupo:
+```powershell
+python -m app.cli telegram-discover
+python -m app.cli telegram-discover --save --chat-id -1001234567890
+python -m app.cli telegram-test
+```
+
 Git:
 ```powershell
 git init
