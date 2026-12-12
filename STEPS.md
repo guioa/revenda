@@ -131,6 +131,11 @@ Notas de extração:
     nunca é perdida.
 32. `telegram-discover --save --chat-id <id>` permite escolher o grupo (ou
     qualquer chat) em vez de salvar sempre o primeiro chat privado.
+33. Agendamento no Windows: `scripts/install_task.ps1` aceita `-EveryMinutes`
+    (prioritário) além de `-EveryHours`. Configuração atual: **4 produtos a cada
+    30 min** (~8 buscas/h, ciclo completo em ~4h), rodando na bateria, acordando
+    o PC e recuperando execuções perdidas. `scripts/collect.ps1` grava o log em
+    `data/collect.log`.
 
 ## 6. Testes
 

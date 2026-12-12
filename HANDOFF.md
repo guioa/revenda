@@ -120,8 +120,9 @@ explicação e o risco (0–100).
   (`-5539749801`) salvo e `telegram-test` entregue, inclusive com foto.
 - [x] Alertas com foto do produto (`sendPhoto`): imagem baixada pelo app e
   enviada por upload; fallback automático para texto.
-- [x] Tarefa Windows “Revenda Radar” criada: a cada 2h, 8 produtos por rodada
-  (`scripts/install_task.ps1`), log em `data/collect.log`.
+- [x] Tarefa Windows “Revenda Radar”: a cada **30 min, 4 produtos por rodada**
+  (`scripts/install_task.ps1 -Limit 4 -EveryMinutes 30`), log em
+  `data/collect.log`. Ciclo completo do catálogo em ~4h.
 - [ ] Opcional: adicionar Amazon via Playwright e/ou Mercado Livre com OAuth.
 
 ## 5. Comandos exatos
@@ -139,8 +140,9 @@ python -m app.cli dashboard
 python -m pytest -q
 ```
 
-Agendamento (Windows):
+Agendamento (Windows, configuração atual: 4 produtos a cada 30 min):
 ```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1 -Limit 4 -EveryMinutes 30
 powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1 -Limit 8 -EveryHours 2
 schtasks /Run /TN "Revenda Radar"
 schtasks /Query /TN "Revenda Radar" /V /FO LIST

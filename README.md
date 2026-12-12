@@ -151,12 +151,15 @@ python -m app.cli telegram-discover --save --chat-id -1001234567890
 python -m app.cli telegram-test
 ```
 
-### Agendamento automático a cada 2 horas (Windows)
+### Agendamento automático (Windows)
 
 A forma recomendada é uma tarefa no **Task Scheduler**. Ela roda mesmo com o
 terminal fechado, desde que o PC esteja ligado e o usuário esteja logado.
 ```powershell
-# cria/atualiza a tarefa "Revenda Radar": a cada 2h, 8 produtos por rodada
+# configuração atual: a cada 30 min, 4 produtos por rodada
+powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1 -Limit 4 -EveryMinutes 30
+
+# a cada 2h, 8 produtos por rodada
 powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1 -Limit 8 -EveryHours 2
 
 # testar agora / ver a próxima execução
@@ -166,10 +169,15 @@ schtasks /Query /TN "Revenda Radar" /V /FO LIST
 # remover
 schtasks /Delete /TN "Revenda Radar" /F
 ```
-O log fica em `data\collect.log`. Com `-Limit 8`, o catálogo de 31 produtos é
-varrido em cerca de 8 horas (o agendador prioriza os produtos coletados há mais
-tempo). Para varrer **todos os 31 a cada 2h**, use `-Limit 31`; isso multiplica
-as requisições e aumenta o risco de captcha nas lojas.
+O log fica em `data\collect.log`. O agendador prioriza os produtos coletados há
+mais tempo, então cada produto é revisitado a cada ciclo completo do catálogo:
+com 4 produtos/30 min (8/h), os 31 produtos levam ~4 horas por volta; com
+8/2h (4/h), ~8 horas. `-EveryMinutes` tem prioridade sobre `-EveryHours`.
+
+Ritmo seguro observado: até ~8 buscas/hora (4 produtos/30 min). Acima disso o
+risco de captcha cresce, principalmente no AliExpress. Para varrer todos os 31
+por rodada (`-Limit 31`), o volume de requisições sobe muito — use só se as
+lojas não bloquearem.
 
 A tarefa é configurada para rodar **na bateria**, **acordar o PC** se ele estiver
 dormindo e **executar na próxima oportunidade** se uma rodada for perdida. Ela
@@ -226,7 +234,7 @@ app/
   doctor.py         diagnóstico
   cli.py            comandos `revenda`
 dashboard/app.py    interface Streamlit
-scripts/            tarefa agendada do Windows (2h)
+scripts/            tarefa agendada do Windows (30 min)
 tests/              86 testes
 ```
 
