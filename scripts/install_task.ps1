@@ -32,6 +32,17 @@ if ($LASTEXITCODE -ne 0) {
     throw "Falha ao criar a tarefa (exit $LASTEXITCODE)."
 }
 
+# Ajustes para rodar sempre que o PC estiver ligado: mesmo na bateria, se a
+# máquina dormir (wake timer) e recuperando uma execução perdida.
+$Task = Get-ScheduledTask -TaskName $TaskName
+$Settings = $Task.Settings
+$Settings.DisallowStartIfOnBatteries = $false
+$Settings.StopIfGoingOnBatteries = $false
+$Settings.StartWhenAvailable = $true
+$Settings.WakeToRun = $true
+$Settings.MultipleInstances = "IgnoreNew"
+Set-ScheduledTask -TaskName $TaskName -Settings $Settings | Out-Null
+
 Write-Host ""
 Write-Host "Tarefa '$TaskName' criada: a cada $EveryHours hora(s), $Limit produto(s) por rodada."
 Write-Host "Log: $Root\data\collect.log"

@@ -171,6 +171,11 @@ varrido em cerca de 8 horas (o agendador prioriza os produtos coletados há mais
 tempo). Para varrer **todos os 31 a cada 2h**, use `-Limit 31`; isso multiplica
 as requisições e aumenta o risco de captcha nas lojas.
 
+A tarefa é configurada para rodar **na bateria**, **acordar o PC** se ele estiver
+dormindo e **executar na próxima oportunidade** se uma rodada for perdida. Ela
+continua exigindo o usuário logado (tela bloqueada pode); para rodar deslogado
+seria preciso salvar a senha do Windows ou usar uma VPS.
+
 Alternativa para deixar um processo contínuo (precisa do terminal aberto):
 ```powershell
 python -m app.cli run --interval 120 --batch 8

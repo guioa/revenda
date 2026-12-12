@@ -148,6 +148,8 @@ schtasks /Delete /TN "Revenda Radar" /F
 ```
 A tarefa roda somente com o PC ligado e o usuário logado. Para 24/7 real, usar
 VPS ou configurar a tarefa para rodar “estando o usuário conectado ou não”.
+A tarefa foi ajustada para rodar na bateria, acordar o PC (`WakeToRun`) e
+recuperar execuções perdidas (`StartWhenAvailable`).
 
 Telegram:
 ```powershell
