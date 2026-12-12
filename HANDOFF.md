@@ -20,9 +20,10 @@ explicação e o risco (0–100).
 - GitHub CLI: `C:\Program Files\GitHub CLI\gh.exe` (NÃO autenticado no momento)
 - Token do Telegram: está em `D:\REVENDA\.env` (gitignored). **Nunca commitar.**
 - Bot: `@revendabotbotbot` (validado via `getMe`).
-- `chat_id`: `6455727577` (privado) salvo em `settings`; `telegram-test` OK.
-  Para trocar de chat, apagar a setting `telegram_chat_id` e rodar
-  `python -m app.cli telegram-discover --save` de novo.
+- `chat_id`: `-5539749801` (grupo “REVENDA”) salvo em `settings`;
+  `telegram-test` OK, inclusive foto. Para trocar de chat, apagar a setting
+  `telegram_chat_id` e rodar `python -m app.cli telegram-discover --save
+  --chat-id <id>` de novo.
 
 ## 2. O que já está construído
 
@@ -115,8 +116,8 @@ explicação e o risco (0–100).
 - [x] Coleta completa dos 31 produtos (4 lotes, 2.567 ofertas vistas).
 - [x] Commit e push para `https://github.com/guioa/revenda.git` (commit
   `c7124f6`, branch `main`).
-- [x] Descobrir `chat_id` do Telegram: usuário enviou `/start`; chat
-  `6455727577` salvo e `telegram-test` entregue. 7 alertas pendentes enviados.
+- [x] Descobrir `chat_id` do Telegram: `/start` enviado; grupo “REVENDA”
+  (`-5539749801`) salvo e `telegram-test` entregue, inclusive com foto.
 - [x] Alertas com foto do produto (`sendPhoto`): imagem baixada pelo app e
   enviada por upload; fallback automático para texto.
 - [ ] Opcional: adicionar Amazon via Playwright e/ou Mercado Livre com OAuth.
