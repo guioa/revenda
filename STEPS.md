@@ -120,12 +120,16 @@ Notas de extração:
     conferem, “ANC” deixou de ser edição, `model_key` com “128 gb” não degenera
     para “iphone”, “sem defeito” não é avaria e título multi-capacidade só é
     aceito para a menor capacidade.
+30. Suspeitas bloqueadas não duplicam: o mesmo produto/regra em 24h gera um
+    único alerta `blocked`, e dois SKUs do mesmo vendedor/preço contam como uma.
+    Se o mesmo snapshot virar legítimo depois, a linha bloqueada é reaproveitada
+    como `pending` em vez de criar outra.
 
 ## 6. Testes
 
 ```powershell
 python -m pytest -q
-# 80 passed
+# 83 passed
 ```
 
 Cobrem:

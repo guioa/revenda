@@ -20,8 +20,9 @@ explicação e o risco (0–100).
 - GitHub CLI: `C:\Program Files\GitHub CLI\gh.exe` (NÃO autenticado no momento)
 - Token do Telegram: está em `D:\REVENDA\.env` (gitignored). **Nunca commitar.**
 - Bot: `@revendabotbotbot` (validado via `getMe`).
-- `chat_id`: ainda ausente. O usuário precisa enviar `/start` ao bot e rodar
-  `python -m app.cli telegram-discover --save`.
+- `chat_id`: `6455727577` (privado) salvo em `settings`; `telegram-test` OK.
+  Para trocar de chat, apagar a setting `telegram_chat_id` e rodar
+  `python -m app.cli telegram-discover --save` de novo.
 
 ## 2. O que já está construído
 
@@ -47,7 +48,7 @@ explicação e o risco (0–100).
 - `app/search.py`, `app/doctor.py`, `app/scheduler.py`, `app/cli.py`.
 - `dashboard/app.py` — Streamlit escuro com abas Ofertas, Oportunidades,
   Suspeitas, Histórico, Catálogo, Config.
-- `tests/` — 80 testes passando (última execução: `80 passed`).
+- `tests/` — 83 testes passando (última execução: `83 passed`).
 - `README.md`, `STEPS.md`, `.env.example`, `.gitignore`, `requirements.txt`,
   `pyproject.toml`, `.streamlit/config.toml`.
 
@@ -64,7 +65,7 @@ explicação e o risco (0–100).
 - `data/revenda.db` recriado do zero após todas as correções de matching.
 - Coleta completa dos 31 produtos em 4 lotes (`--limit 8/8/8/7 --no-send`):
   2.567 ofertas vistas, 374 anúncios compatíveis/snapshots, 0 alertas enviados.
-- 9 alertas gerados: 7 `pending` + 2 `blocked` (suspeita).
+- 9 alertas gerados: 7 enviados (`sent`) + 2 `blocked` (suspeita).
   - `pending`: iPhone 14 128GB (R$ 2.829), iPhone 15 128GB (R$ 3.498,99),
     iPhone 16 128GB (R$ 4.229,90), Moto G84 256GB (R$ 2.034,80),
     JBL Tune 520BT (R$ 214,90), Sony WH-1000XM5 (R$ 1.881) e
@@ -114,8 +115,8 @@ explicação e o risco (0–100).
 - [x] Coleta completa dos 31 produtos (4 lotes, 2.567 ofertas vistas).
 - [x] Commit e push para `https://github.com/guioa/revenda.git` (commit
   `c7124f6`, branch `main`).
-- [ ] Descobrir `chat_id` do Telegram: usuário envia `/start` ao bot; depois
-  `python -m app.cli telegram-discover --save` e `telegram-test`.
+- [x] Descobrir `chat_id` do Telegram: usuário enviou `/start`; chat
+  `6455727577` salvo e `telegram-test` entregue. 7 alertas pendentes enviados.
 - [ ] Opcional: adicionar Amazon via Playwright e/ou Mercado Livre com OAuth.
 
 ## 5. Comandos exatos
@@ -151,7 +152,7 @@ git push -u origin main
 
 ## 6. Testes e validação
 
-- `python -m pytest -q` → **80 passed**.
+- `python -m pytest -q` → **83 passed**.
 - Loja ao vivo (`doctor`): KaBuM, Carrefour, Buscapé e Zoom OK; AliExpress pode
   aparecer `[AVISO]` de captcha anti-bot (temporário, não quebra a coleta).
 - Coleta real: 31 produtos (ver `alerts`/`latest` após a rodada completa).
@@ -203,4 +204,4 @@ git push -u origin main
 - `app/matching.py` — evita alertas falsos.
 - `app/collection.py` — pipeline.
 - `dashboard/app.py` — interface.
-- `tests/` — 80 testes.
+- `tests/` — 83 testes.

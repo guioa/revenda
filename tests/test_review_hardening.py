@@ -275,6 +275,100 @@ def test_same_price_does_not_realert_but_lower_price_does(session):
     assert alert is not None
 
 
+def test_repeated_blocked_alert_is_idempotent(session):
+    product = _product(session)
+    listing = _listing(session, product)
+    snapshot = _snapshot(session, product, listing)
+
+    first = save_alert(
+        session,
+        product=product,
+        listing=listing,
+        snapshot=snapshot,
+        stats=_stats(),
+        decision=_decision(),
+        investigation=_investigation(verdict="avoid", score=60),
+    )
+    assert first is not None
+    assert first.status == "blocked"
+    assert (
+        save_alert(
+            session,
+            product=product,
+            listing=listing,
+            snapshot=snapshot,
+            stats=_stats(),
+            decision=_decision(),
+            investigation=_investigation(verdict="avoid", score=60),
+        )
+        is None
+    )
+    assert session.query(Alert).count() == 1
+
+
+def test_blocked_duplicate_listing_is_not_repeated(session):
+    product = _product(session)
+    first_listing = _listing(session, product, sku="a")
+    first_snapshot = _snapshot(session, product, first_listing, total=1969)
+    second_listing = _listing(session, product, sku="b")
+    second_snapshot = _snapshot(session, product, second_listing, total=1969)
+
+    assert (
+        save_alert(
+            session,
+            product=product,
+            listing=first_listing,
+            snapshot=first_snapshot,
+            stats=_stats(),
+            decision=_decision(),
+            investigation=_investigation(verdict="avoid", score=60),
+        )
+        is not None
+    )
+    assert (
+        save_alert(
+            session,
+            product=product,
+            listing=second_listing,
+            snapshot=second_snapshot,
+            stats=_stats(),
+            decision=_decision(),
+            investigation=_investigation(verdict="avoid", score=60),
+        )
+        is None
+    )
+    assert session.query(Alert).count() == 1
+
+
+def test_blocked_snapshot_can_become_pending(session):
+    product = _product(session)
+    listing = _listing(session, product)
+    snapshot = _snapshot(session, product, listing)
+
+    blocked = save_alert(
+        session,
+        product=product,
+        listing=listing,
+        snapshot=snapshot,
+        stats=_stats(),
+        decision=_decision(),
+        investigation=_investigation(verdict="avoid", score=60),
+    )
+    alert = save_alert(
+        session,
+        product=product,
+        listing=listing,
+        snapshot=snapshot,
+        stats=_stats(),
+        decision=_decision(),
+        investigation=_investigation(),
+    )
+    assert alert is not None
+    assert alert.id == blocked.id
+    assert alert.status == "pending"
+    assert session.query(Alert).count() == 1
+
+
 def test_dispatch_skips_used_or_expired_alerts(session):
     product = _product(session)
     used_listing = _listing(session, product, condition="used", sku="used")

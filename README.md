@@ -184,7 +184,7 @@ app/
   doctor.py         diagnóstico
   cli.py            comandos `revenda`
 dashboard/app.py    interface Streamlit
-tests/              80 testes
+tests/              83 testes
 ```
 
 ## Limitações conhecidas

@@ -107,6 +107,16 @@ def save_alert(
 
     cooldown_start = utcnow() - timedelta(hours=cfg.alert_cooldown_hours)
 
+    message = format_alert_message(
+        product=product,
+        listing=listing,
+        snapshot=snapshot,
+        stats=stats,
+        decision=decision,
+        investigation=investigation,
+    )
+    status = "blocked" if investigation.verdict == "avoid" else "pending"
+
     recent = session.scalars(
         select(Alert).where(
             Alert.product_id == product.id,
@@ -123,13 +133,40 @@ def save_alert(
         select(Alert).where(
             Alert.snapshot_id == snapshot.id,
             Alert.rule == decision.rule,
-            # Um bloqueio anterior não impede uma oferta legítima no mesmo
-            # snapshot (mesmo critério do cooldown acima).
-            Alert.status != "blocked",
         )
     ).first()
     if already:
-        return None
+        # Suspeita repetida não pode duplicar linhas a cada `check-alerts`.
+        if status == "blocked" or already.status != "blocked":
+            return None
+        # A mesma oferta antes bloqueada agora foi considerada legítima:
+        # reaproveita a linha bloqueada em vez de criar outro alerta.
+        already.status = "pending"
+        already.message = message
+        already.risk_score = investigation.score
+        already.verdict = investigation.verdict
+        already.title = (
+            f"{verdict_icon(investigation.verdict)} {product.name} — "
+            f"{store_label(listing.store)}"
+        )
+        already.error = None
+        already.created_at = utcnow()
+        session.flush()
+        return already
+
+    # Bloqueios também não devem duplicar: dois SKUs do mesmo produto com o
+    # mesmo preço geram uma suspeita só, por 24h.
+    if status == "blocked":
+        recent_blocked = session.scalars(
+            select(Alert).where(
+                Alert.product_id == product.id,
+                Alert.rule == decision.rule,
+                Alert.status == "blocked",
+                Alert.created_at >= utcnow() - timedelta(hours=24),
+            )
+        ).first()
+        if recent_blocked:
+            return None
 
     # O mesmo anúncio no mesmo preço não deve notificar de novo a cada coleta
     # após o cooldown. Só um preço menor reabre a oportunidade (72h).
@@ -149,15 +186,6 @@ def save_alert(
     if last_same and float(snapshot.total or 0) >= float(last_same[1].total or 0):
         return None
 
-    message = format_alert_message(
-        product=product,
-        listing=listing,
-        snapshot=snapshot,
-        stats=stats,
-        decision=decision,
-        investigation=investigation,
-    )
-    status = "blocked" if investigation.verdict == "avoid" else "pending"
     alert = Alert(
         product_id=product.id,
         snapshot_id=snapshot.id,
