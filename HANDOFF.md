@@ -130,7 +130,8 @@ explicação e o risco (0–100).
   1 snapshot novo. Rodadas com “0 compatíveis” eram dedupe de 8h, não erro.
 - [x] Descoberta automática de modelos fora do catálogo (`app/discovery.py`,
   a cada 6h, 2 por rodada, 2+ vendedores) e resumo no Telegram em toda rodada
-  sem alerta.
+  sem alerta. Validada ao vivo: adicionou **iPhone 17 256GB** e **iPhone 17 Pro
+  256GB**; 33 produtos no total.
 - [ ] Opcional: adicionar Amazon via Playwright e/ou Mercado Livre com OAuth.
 
 ## 5. Comandos exatos

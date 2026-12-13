@@ -205,7 +205,14 @@ def _send_status(session: Session, report: CollectionReport, cfg: Settings) -> N
         alerts_sent=report.alerts_sent,
         alerts_blocked=report.alerts_blocked,
         discovered=report.discovered,
-        errors=[error for error in report.errors if not error.startswith("Telegram")],
+        errors=[
+            error
+            for error in report.errors
+            if not error.startswith("Telegram")
+            # Captcha do AliExpress é esperado e não muda a rodada.
+            and "StoreBlocked" not in error
+            and "bloqueio anti-bot" not in error
+        ],
     )
     ok, error = client.send_message(message, chat_id=client.chat_id)
     if not ok:
