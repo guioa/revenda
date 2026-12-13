@@ -123,6 +123,11 @@ explicação e o risco (0–100).
 - [x] Tarefa Windows “Revenda Radar”: a cada **30 min, 4 produtos por rodada**
   (`scripts/install_task.ps1 -Limit 4 -EveryMinutes 30`), log em
   `data/collect.log`. Ciclo completo do catálogo em ~4h.
+- [x] Coleta desacoplada do console (`wscript` + `collect_hidden.vbs`); validada
+  sobrevivendo ao fechamento do shell (`exit=0`).
+- [x] Matching de RAM corrigido e validado ao vivo (Moto G84: 0 → 11 matches).
+- [x] Pipeline validado ponta a ponta: `collect(query='iphone 13 128gb')` criou
+  1 snapshot novo. Rodadas com “0 compatíveis” eram dedupe de 8h, não erro.
 - [ ] Opcional: adicionar Amazon via Playwright e/ou Mercado Livre com OAuth.
 
 ## 5. Comandos exatos
