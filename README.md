@@ -28,7 +28,14 @@ de 0 a 100.
 6. **Alerta no Telegram** com foto do produto, preço total, mediana, percentual
    abaixo, motivos, pontos de atenção e link. Veredito `avoid` é **bloqueado** e
    não é enviado como oferta.
-7. **Dashboard Streamlit** com ofertas, oportunidades, suspeitas, histórico,
+7. **Descoberta de modelos novos**: a cada 6h, buscas amplas nas lojas revelam
+   celulares/relógios/fones fora do catálogo. Só entra modelo visto com pelo
+   menos 2 vendedores e título sem acessório/peça/avaria (máx. 2 por rodada,
+   até 40 automáticos).
+8. **Resumo no Telegram em toda rodada sem alerta**: produtos checados, ofertas
+   vistas, novas ofertas, modelos descobertos e erros de loja. Você sabe que
+   está funcionando mesmo quando não há oportunidade.
+9. **Dashboard Streamlit** com ofertas, oportunidades, suspeitas, histórico,
    catálogo e configurações.
 
 ## Como o preço é comparado
@@ -100,6 +107,12 @@ REVENDA_BATCH_SIZE=8
 REVENDA_REQUEST_DELAY=0.8
 REVENDA_DEEP_CHECK=true
 REVENDA_MAX_DEEP_CHECK_PER_RUN=12
+# Descoberta automática de modelos fora do catálogo
+REVENDA_DISCOVERY=true
+REVENDA_DISCOVERY_INTERVAL_MINUTES=360
+REVENDA_DISCOVERY_MAX_NEW=2
+REVENDA_DISCOVERY_MAX_PRODUCTS=40
+REVENDA_DISCOVERY_QUERIES=3
 REVENDA_IMPORT_TAX_RATE=0.20
 REVENDA_IMPORT_ICMS_RATE=0.17
 # Opcional: a API do Mercado Livre exige OAuth
@@ -233,6 +246,7 @@ app/
   alerts.py         regras, cooldown, criação e envio
   telegram.py       cliente, descoberta de chat e mensagem HTML
   collection.py     pipeline de coleta → matching → snapshot → investigação
+  discovery.py      descoberta de modelos fora do catálogo
   catalog.py        31 buscas curadas
   collectors/       kabum, carrefour, aliexpress, buscape, mercadolivre
   search.py         busca avulsa sem gravar
@@ -241,7 +255,7 @@ app/
   cli.py            comandos `revenda`
 dashboard/app.py    interface Streamlit
 scripts/            tarefa agendada do Windows (30 min, sem console)
-tests/              87 testes
+tests/              95 testes
 ```
 
 ## Limitações conhecidas

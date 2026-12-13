@@ -64,6 +64,11 @@ class Settings:
     ml_access_token: str
     deep_check: bool
     max_deep_check_per_run: int
+    discovery_enabled: bool
+    discovery_interval_minutes: int
+    discovery_max_new: int
+    discovery_max_products: int
+    discovery_queries_per_run: int
     log_level: str
 
     @property
@@ -105,6 +110,11 @@ def load_settings() -> Settings:
         ml_access_token=_str("REVENDA_ML_ACCESS_TOKEN"),
         deep_check=_bool("REVENDA_DEEP_CHECK", True),
         max_deep_check_per_run=_int("REVENDA_MAX_DEEP_CHECK_PER_RUN", 12),
+        discovery_enabled=_bool("REVENDA_DISCOVERY", True),
+        discovery_interval_minutes=_int("REVENDA_DISCOVERY_INTERVAL_MINUTES", 360),
+        discovery_max_new=_int("REVENDA_DISCOVERY_MAX_NEW", 2),
+        discovery_max_products=_int("REVENDA_DISCOVERY_MAX_PRODUCTS", 40),
+        discovery_queries_per_run=_int("REVENDA_DISCOVERY_QUERIES", 3),
         log_level=_str("REVENDA_LOG_LEVEL", "INFO").upper(),
     )
 

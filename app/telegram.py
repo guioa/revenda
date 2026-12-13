@@ -174,6 +174,34 @@ def photo_caption(message: str, limit: int = PHOTO_CAPTION_LIMIT) -> str | None:
     return message[:cut].rstrip() + "\n…"
 
 
+def format_status_message(
+    *,
+    items: int,
+    offers_seen: int,
+    new_offers: int,
+    alerts_sent: int,
+    alerts_blocked: int,
+    discovered: list[str] | None = None,
+    errors: list[str] | None = None,
+) -> str:
+    """Resumo de rodada enviado quando nenhum alerta real saiu."""
+    lines = [
+        "🔎 <b>Revenda Radar</b> — rodada concluída",
+        f"📦 {items} produto(s) · {offers_seen} oferta(s) vista(s) · "
+        f"{new_offers} nova(s)",
+        f"🔔 Enviados: {alerts_sent} · suspeitas: {alerts_blocked}",
+    ]
+    if discovered:
+        names = ", ".join(html.escape(name) for name in discovered[:5])
+        lines.append(f"🆕 Modelo(s) novo(s): {names}")
+    if alerts_sent == 0:
+        lines.append("✅ Nenhuma oportunidade abaixo do mercado nesta rodada.")
+    if errors:
+        joined = "; ".join(errors[:3])
+        lines.append("⚠️ " + html.escape(joined[:500]))
+    return "\n".join(lines)
+
+
 def format_alert_message(
     *,
     product: Any,

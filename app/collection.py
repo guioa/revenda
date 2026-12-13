@@ -15,7 +15,7 @@ from .alerts import detect_rules, dispatch_pending, save_alert
 from .collectors import Offer, StoreAdapter, get_adapters
 from .config import Settings, settings as default_settings
 from .coupons import best_coupon
-from .db import SessionLocal, init_db
+from .db import SessionLocal, get_setting, init_db, save_setting
 from .display import store_label
 from .investigation import fetch_page_text, investigate
 from .market import historical_low, market_stats
@@ -44,6 +44,7 @@ class CollectionReport:
     alerts_sent: int = 0
     alerts_blocked: int = 0
     deep_checks: int = 0
+    discovered: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     started_at: str = ""
     finished_at: str = ""
@@ -59,6 +60,7 @@ class CollectionReport:
             "alerts_sent": self.alerts_sent,
             "alerts_blocked": self.alerts_blocked,
             "deep_checks": self.deep_checks,
+            "discovered": self.discovered[:20],
             "errors": self.errors[:50],
             "started_at": self.started_at,
             "finished_at": self.finished_at,
@@ -66,12 +68,15 @@ class CollectionReport:
         }
 
     def summary(self) -> str:
-        return (
+        base = (
             f"{self.items} produto(s), {self.offers_seen} ofertas vistas, "
             f"{self.offers_matched} compatíveis, {self.snapshots} snapshots, "
             f"{self.alerts_created} alerta(s) criado(s), {self.alerts_sent} enviado(s), "
             f"{self.alerts_blocked} bloqueado(s), {len(self.errors)} erro(s)"
         )
+        if self.discovered:
+            base += f", {len(self.discovered)} modelo(s) novo(s): {', '.join(self.discovered)}"
+        return base
 
 
 def collect(
@@ -142,11 +147,38 @@ def collect(
                 _record_store_error(session, "collection", watch.query, message)
                 session.commit()
         if send:
+            # Descoberta de modelos fora do catálogo: roda no máximo a cada
+            # `discovery_interval_minutes`, adicionando poucos produtos por vez.
+            try:
+                from .discovery import discover_new_products, discovery_due
+
+                if discovery_due(session, cfg):
+                    discovery = discover_new_products(session, settings=cfg)
+                    report.discovered.extend(discovery.added)
+                    report.errors.extend(
+                        f"descoberta — {error}" for error in discovery.errors[:3]
+                    )
+                    save_setting(
+                        session,
+                        "last_discovery_at",
+                        utcnow().isoformat(timespec="seconds"),
+                    )
+                    session.commit()
+            except Exception as exc:  # noqa: BLE001 — descoberta não derruba a coleta
+                session.rollback()
+                report.errors.append(f"descoberta: {type(exc).__name__}: {exc}")
+                session.commit()
+
             dispatch = dispatch_pending(session)
             report.alerts_sent += dispatch.get("sent", 0)
             if dispatch.get("reason"):
                 report.errors.append(f"Telegram: {dispatch['reason']}")
             session.commit()
+
+            # Sem alerta real, manda um resumo da rodada (o usuário pediu para
+            # saber também quando nada foi encontrado).
+            if report.alerts_sent == 0:
+                _send_status(session, report, cfg)
     finally:
         if own_session:
             session.close()
@@ -154,6 +186,30 @@ def collect(
     report.finished_at = utcnow().isoformat(timespec="seconds")
     report.duration_seconds = time.monotonic() - started
     return report
+
+
+def _send_status(session: Session, report: CollectionReport, cfg: Settings) -> None:
+    from .telegram import TelegramClient, format_status_message
+
+    client = TelegramClient()
+    if not client.token:
+        return
+    if not client.chat_id:
+        client.chat_id = get_setting(session, "telegram_chat_id", "")
+    if not client.chat_id:
+        return
+    message = format_status_message(
+        items=report.items,
+        offers_seen=report.offers_seen,
+        new_offers=report.snapshots,
+        alerts_sent=report.alerts_sent,
+        alerts_blocked=report.alerts_blocked,
+        discovered=report.discovered,
+        errors=[error for error in report.errors if not error.startswith("Telegram")],
+    )
+    ok, error = client.send_message(message, chat_id=client.chat_id)
+    if not ok:
+        report.errors.append(f"Telegram (status): {error}")
 
 
 def _select_watch_items(

@@ -147,12 +147,22 @@ Notas de extração:
     anúncio com RAM era rejeitado como “título lista várias capacidades” e o
     produto ficava sem ofertas (ex.: Moto G84 256GB: 0 → 11 matches). Valores
     pequenos (<64GB) ao lado de um 128GB+ também são descartados como RAM.
+36. `app/discovery.py`: descoberta de modelos fora do catálogo. A cada 6h (ou
+    `REVENDA_DISCOVERY_INTERVAL_MINUTES`), buscas amplas são interpretadas por
+    regex conservadoras (iPhone, Galaxy S/A/M, Moto G/Edge, Redmi, Poco, Realme,
+    Apple/Galaxy Watch, Amazfit, Garmin, AirPods, Buds, JBL, Sony, QCY, Edifier,
+    Beats). Só entra modelo com título sem acessório/peça/avaria, condição
+    `new`, preço acima do piso e **2+ vendedores** (ou 4 ofertas em 2 lojas).
+    Máx. 2 por rodada e 40 automáticos (`auto-*` no `catalog_key`).
+37. Em toda rodada sem alerta enviado, o grupo recebe um **resumo**: produtos,
+    ofertas vistas, novas ofertas, suspeitas, modelos descobertos e erros de
+    loja (`format_status_message` em `app/telegram.py`).
 
 ## 6. Testes
 
 ```powershell
 python -m pytest -q
-# 87 passed
+# 95 passed
 ```
 
 Cobrem:

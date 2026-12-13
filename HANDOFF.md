@@ -49,7 +49,7 @@ explicação e o risco (0–100).
 - `app/search.py`, `app/doctor.py`, `app/scheduler.py`, `app/cli.py`.
 - `dashboard/app.py` — Streamlit escuro com abas Ofertas, Oportunidades,
   Suspeitas, Histórico, Catálogo, Config.
-- `tests/` — 87 testes passando (última execução: `87 passed`).
+- `tests/` — 95 testes passando (última execução: `95 passed`).
 - `README.md`, `STEPS.md`, `.env.example`, `.gitignore`, `requirements.txt`,
   `pyproject.toml`, `.streamlit/config.toml`.
 
@@ -128,6 +128,9 @@ explicação e o risco (0–100).
 - [x] Matching de RAM corrigido e validado ao vivo (Moto G84: 0 → 11 matches).
 - [x] Pipeline validado ponta a ponta: `collect(query='iphone 13 128gb')` criou
   1 snapshot novo. Rodadas com “0 compatíveis” eram dedupe de 8h, não erro.
+- [x] Descoberta automática de modelos fora do catálogo (`app/discovery.py`,
+  a cada 6h, 2 por rodada, 2+ vendedores) e resumo no Telegram em toda rodada
+  sem alerta.
 - [ ] Opcional: adicionar Amazon via Playwright e/ou Mercado Livre com OAuth.
 
 ## 5. Comandos exatos
@@ -184,7 +187,7 @@ git push -u origin main
 
 ## 6. Testes e validação
 
-- `python -m pytest -q` → **87 passed**.
+- `python -m pytest -q` → **95 passed**.
 - Loja ao vivo (`doctor`): KaBuM, Carrefour, Buscapé e Zoom OK; AliExpress pode
   aparecer `[AVISO]` de captcha anti-bot (temporário, não quebra a coleta).
 - Coleta real: 31 produtos (ver `alerts`/`latest` após a rodada completa).
@@ -241,4 +244,4 @@ git push -u origin main
 - `app/matching.py` — evita alertas falsos.
 - `app/collection.py` — pipeline.
 - `dashboard/app.py` — interface.
-- `tests/` — 87 testes.
+- `tests/` — 95 testes.
