@@ -15,12 +15,19 @@ param(
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $Collect = Join-Path $PSScriptRoot "collect.ps1"
+$Wscript = Join-Path $env:WINDIR "System32\wscript.exe"
+$Launcher = Join-Path $PSScriptRoot "collect_hidden.vbs"
 
 if (-not (Test-Path $Collect)) {
     throw "Script não encontrado: $Collect"
 }
+if (-not (Test-Path $Launcher)) {
+    throw "Launcher não encontrado: $Launcher"
+}
 
-$Action = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$Collect`" -Limit $Limit"
+# wscript + VBS: a coleta roda sem console e sobrevive ao fechamento de
+# qualquer terminal (um powershell direto morria com o console que o abriu).
+$Action = "`"$Wscript`" `"$Launcher`" $Limit"
 
 if ($EveryMinutes -gt 0) {
     if ($EveryMinutes -gt 1439) {

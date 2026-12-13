@@ -130,6 +130,11 @@ EDITION_RE = re.compile(
     r"\b(" + "|".join(re.escape(phrase) for phrase in EDITION_PHRASES) + r")\b"
 )
 STORAGE_RE = re.compile(r"\b(\d{1,4})\s*(gb|tb)\b")
+# RAM não é armazenamento: "256GB 8GB RAM", "8GB de memória", "RAM 12GB".
+RAM_RE = re.compile(
+    r"\b\d{1,4}\s*(?:gb|tb)\s*(?:de\s+)?(?:ram|memoria(?:\s+ram)?)\b"
+    r"|\b(?:ram|memoria(?:\s+ram)?)\s*(?:de\s+)?\d{1,4}\s*(?:gb|tb)\b"
+)
 MM_RE = re.compile(r"\b(\d{2,3})\s*mm\b")
 
 DAMAGE_PHRASES = [
@@ -191,12 +196,22 @@ def canonical_gtin(value: str | None) -> str | None:
 
 
 def storage_values(text: str | None) -> set[int]:
+    # Remove a RAM antes de procurar capacidade: "256GB 8GB RAM" é 256GB, não
+    # um título multi-capacidade. Sem isso, quase todo anúncio de celular era
+    # rejeitado comparando 8GB (RAM) com a capacidade do produto.
+    cleaned = RAM_RE.sub(" ", normalize_title(text))
     values: set[int] = set()
-    for match in STORAGE_RE.finditer(normalize_title(text)):
+    for match in STORAGE_RE.finditer(cleaned):
         number = int(match.group(1))
         if match.group(2) == "tb":
             number *= 1024
         values.add(number)
+    if len(values) > 1:
+        # Valores pequenos (8/12/16GB) convivendo com 128GB+ são RAM mesmo sem
+        # a palavra "RAM" no título ("512GB 12 GB").
+        large = {value for value in values if value >= 64}
+        if large:
+            values = large
     return values
 
 

@@ -49,7 +49,7 @@ explicação e o risco (0–100).
 - `app/search.py`, `app/doctor.py`, `app/scheduler.py`, `app/cli.py`.
 - `dashboard/app.py` — Streamlit escuro com abas Ofertas, Oportunidades,
   Suspeitas, Histórico, Catálogo, Config.
-- `tests/` — 86 testes passando (última execução: `86 passed`).
+- `tests/` — 87 testes passando (última execução: `87 passed`).
 - `README.md`, `STEPS.md`, `.env.example`, `.gitignore`, `requirements.txt`,
   `pyproject.toml`, `.streamlit/config.toml`.
 
@@ -179,7 +179,7 @@ git push -u origin main
 
 ## 6. Testes e validação
 
-- `python -m pytest -q` → **86 passed**.
+- `python -m pytest -q` → **87 passed**.
 - Loja ao vivo (`doctor`): KaBuM, Carrefour, Buscapé e Zoom OK; AliExpress pode
   aparecer `[AVISO]` de captcha anti-bot (temporário, não quebra a coleta).
 - Coleta real: 31 produtos (ver `alerts`/`latest` após a rodada completa).
@@ -231,4 +231,4 @@ git push -u origin main
 - `app/matching.py` — evita alertas falsos.
 - `app/collection.py` — pipeline.
 - `dashboard/app.py` — interface.
-- `tests/` — 86 testes.
+- `tests/` — 87 testes.

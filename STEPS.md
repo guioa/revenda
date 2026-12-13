@@ -134,14 +134,25 @@ Notas de extração:
 33. Agendamento no Windows: `scripts/install_task.ps1` aceita `-EveryMinutes`
     (prioritário) além de `-EveryHours`. Configuração atual: **4 produtos a cada
     30 min** (~8 buscas/h, ciclo completo em ~4h), rodando na bateria, acordando
-    o PC e recuperando execuções perdidas. `scripts/collect.ps1` grava o log em
-    `data/collect.log`.
+    o PC e recuperando execuções perdidas. O `collect.ps1` chama o Python com
+    `-u` e redirecionamento direto para `data/collect.log`, então o log mostra o
+    progresso mesmo se o processo for interrompido.
+34. A tarefa foi movida para `wscript.exe → scripts/collect_hidden.vbs`, que
+    inicia o PowerShell escondido e retorna imediatamente. Antes, o processo
+    herdava o console do terminal que o disparou e morria com `0xC000013A`
+    (Ctrl+Close) quando esse terminal fechava. Teste real: a coleta sobreviveu
+    ao fim do shell que a iniciou e terminou com `exit=0`.
+35. RAM não é mais confundida com armazenamento: `256GB 8GB RAM`, `512GB 12GB`
+    e `8GB de memória` viram `{256}`/`{512}` em `storage_values`. Antes, todo
+    anúncio com RAM era rejeitado como “título lista várias capacidades” e o
+    produto ficava sem ofertas (ex.: Moto G84 256GB: 0 → 11 matches). Valores
+    pequenos (<64GB) ao lado de um 128GB+ também são descartados como RAM.
 
 ## 6. Testes
 
 ```powershell
 python -m pytest -q
-# 86 passed
+# 87 passed
 ```
 
 Cobrem:

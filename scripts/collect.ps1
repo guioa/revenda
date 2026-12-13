@@ -25,7 +25,10 @@ if ((Test-Path $Log) -and ((Get-Item $Log).Length -gt 5MB)) {
 $Stamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
 "[$Stamp] iniciando coleta (limit=$Limit)" | Out-File -Append -Encoding utf8 $Log
 
-& $Python -m app.cli collect --limit $Limit 2>&1 | Out-File -Append -Encoding utf8 $Log
+# Python sem buffer e redirecionamento direto: o log sobrevive mesmo se o
+# processo for interrompido no meio (antes, o Out-File só gravava no fim).
+$env:PYTHONIOENCODING = "utf-8"
+& cmd /c "`"$Python`" -u -m app.cli collect --limit $Limit >> `"$Log`" 2>&1"
 $Code = $LASTEXITCODE
 
 $Stamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"

@@ -184,6 +184,12 @@ dormindo e **executar na próxima oportunidade** se uma rodada for perdida. Ela
 continua exigindo o usuário logado (tela bloqueada pode); para rodar deslogado
 seria preciso salvar a senha do Windows ou usar uma VPS.
 
+A tarefa chama `wscript.exe` → `scripts\collect_hidden.vbs`, que inicia o
+PowerShell **sem console** e retorna na hora. Sem isso, a coleta herdava o
+console que a disparou e morria (`0xC000013A`) quando o terminal fechava. Pode
+fechar o terminal, o opencode ou fazer logoff que a próxima execução agendada
+continua normal.
+
 Alternativa para deixar um processo contínuo (precisa do terminal aberto):
 ```powershell
 python -m app.cli run --interval 120 --batch 8
@@ -234,8 +240,8 @@ app/
   doctor.py         diagnóstico
   cli.py            comandos `revenda`
 dashboard/app.py    interface Streamlit
-scripts/            tarefa agendada do Windows (30 min)
-tests/              86 testes
+scripts/            tarefa agendada do Windows (30 min, sem console)
+tests/              87 testes
 ```
 
 ## Limitações conhecidas

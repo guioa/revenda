@@ -171,6 +171,45 @@ def test_editions_and_storage():
     assert editions("iPhone 15 Pro") == {"pro"}
     assert storage_values("iPhone 13 128GB") == {128}
     assert storage_values("SSD 1TB") == {1024}
+    # RAM não pode ser confundida com armazenamento.
+    assert storage_values("Smartphone Moto G84 5G 256GB 8GB RAM") == {256}
+    assert storage_values("Moto G84 256GB 8GB de memória RAM") == {256}
+    assert storage_values("RAM 8GB 128GB") == {128}
+    # "512GB 12GB" (RAM sem a palavra) não é título multi-capacidade.
+    assert storage_values("Poco X6 Pro 512GB 12GB") == {512}
+    # Multi-capacidade real continua sendo detectada.
+    assert storage_values("iPhone 13 128GB/256GB") == {128, 256}
+    assert storage_values("iPhone 11 64GB 4GB RAM") == {64}
+
+
+def test_accepts_phone_title_with_storage_and_ram(session):
+    from app.matching import normalize_title
+    from app.models import Product
+
+    product = Product(
+        catalog_key="moto-g84-256",
+        name="Motorola Moto G84 256GB",
+        normalized=normalize_title("Motorola Moto G84 256GB"),
+        model_key="moto g84",
+        category="phone",
+        storage_gb=256,
+        is_active=True,
+    )
+    session.add(product)
+    session.commit()
+
+    result = match_offer(
+        product,
+        offer("Smartphone Motorola Moto G84 5G 256GB 8GB RAM Câmera 50MP"),
+    )
+    assert result.accepted is True, result.reasons
+
+    result = match_offer(
+        product,
+        offer("Celular Xiaomi Pocophone Poco X6 Pro 512GB 12 GB RAM"),
+    )
+    # Modelo diferente: o ponto aqui é não rejeitar por "várias capacidades".
+    assert "várias capacidades" not in " ".join(result.reasons)
 
 
 def test_gtin_validation():
