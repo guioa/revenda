@@ -216,6 +216,11 @@ git push -u origin main
 - Avaria declarada e preço no chão forçam `avoid` mesmo com “liquidação”.
 - `httpx`/`httpcore` precisam ficar em `WARNING`; em `INFO` a URL do Telegram
   (`/bot<token>/`) vaza o token para o log.
+- `_record_snapshot` ignora o mesmo anúncio com o mesmo preço/disponibilidade
+  por 8h. Por isso uma rodada pode mostrar “0 compatíveis / 0 snapshots” sem
+  erro: os anúncios já foram registrados há pouco. Preço diferente cria snapshot.
+- `storage_values` remove a RAM antes de comparar capacidade (`256GB 8GB RAM`
+  = 256GB) para não rejeitar anúncios de celular como multi-capacidade.
 - `fetch_page_text` tem allowlist de domínios e só aceita `https` (anti-SSRF).
 - `TelegramClient._call` devolve o `result` direto; `getUpdates` retorna lista e
   `discover_chat_ids` precisa aceitar lista (corrigido).
